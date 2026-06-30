@@ -1,0 +1,1286 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>FieldServe — Service Request Management</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:Arial,sans-serif;background:#f1f5f9;color:#1e293b;font-size:14px;}
+
+/* NAV */
+.nav{background:#1e40af;color:#fff;padding:11px 20px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:100;}
+.nav h1{font-size:16px;font-weight:700;}
+.nav-right{display:flex;align-items:center;gap:10px;font-size:13px;}
+.nav-right .role-tag{background:rgba(255,255,255,0.2);padding:3px 10px;border-radius:20px;font-size:11px;font-weight:700;text-transform:uppercase;}
+.nav-btn{background:rgba(255,255,255,0.15);border:1px solid rgba(255,255,255,0.3);color:#fff;padding:5px 14px;border-radius:5px;cursor:pointer;font-size:12px;}
+.nav-btn:hover{background:rgba(255,255,255,0.25);}
+
+/* PAGES */
+.pg{display:none;} .pg.on{display:block;}
+
+/* LOGIN */
+.login-wrap{max-width:420px;margin:50px auto;padding:16px;}
+.login-card{background:#fff;border-radius:10px;padding:30px;box-shadow:0 2px 16px rgba(0,0,0,0.1);}
+.login-card .logo{text-align:center;margin-bottom:20px;}
+.login-card .logo .icon{font-size:40px;}
+.login-card .logo h2{font-size:20px;color:#1e40af;font-weight:800;margin-top:6px;}
+.login-card .logo p{color:#64748b;font-size:12px;}
+.role-tabs{display:flex;border:1px solid #e2e8f0;border-radius:8px;overflow:hidden;margin-bottom:20px;}
+.role-tab{flex:1;padding:9px;text-align:center;cursor:pointer;font-size:12px;font-weight:700;color:#64748b;background:#f8fafc;}
+.role-tab.on{background:#1e40af;color:#fff;}
+.demo-row{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:16px;}
+.demo-btn{flex:1;min-width:90px;padding:7px 6px;border:1px solid #e2e8f0;border-radius:6px;background:#f8fafc;cursor:pointer;font-size:11px;text-align:center;color:#374151;}
+.demo-btn:hover{border-color:#1e40af;background:#eff6ff;color:#1e40af;}
+
+/* FORM */
+.fg{margin-bottom:13px;}
+.fg label{display:block;font-size:12px;font-weight:700;color:#475569;margin-bottom:4px;}
+.fg label .req{color:#dc2626;}
+.fg input,.fg select,.fg textarea{width:100%;padding:9px 11px;border:1px solid #cbd5e1;border-radius:6px;font-size:13px;color:#0f172a;background:#fff;outline:none;}
+.fg input:focus,.fg select:focus,.fg textarea:focus{border-color:#1e40af;box-shadow:0 0 0 2px #bfdbfe;}
+.fg textarea{resize:vertical;min-height:75px;}
+.fg .hint{font-size:11px;color:#94a3b8;margin-top:3px;}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
+.row3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;}
+
+/* BUTTONS */
+.btn{display:inline-flex;align-items:center;gap:5px;padding:9px 18px;border-radius:6px;font-size:13px;font-weight:700;cursor:pointer;border:none;}
+.btn-blue{background:#1e40af;color:#fff;} .btn-blue:hover{background:#1e3a8a;}
+.btn-green{background:#166534;color:#fff;} .btn-green:hover{background:#14532d;}
+.btn-red{background:#dc2626;color:#fff;}
+.btn-gray{background:#f1f5f9;color:#374151;border:1px solid #e2e8f0;} .btn-gray:hover{background:#e2e8f0;}
+.btn-outline{background:#fff;color:#1e40af;border:1px solid #1e40af;} .btn-outline:hover{background:#eff6ff;}
+.btn-sm{padding:5px 11px;font-size:12px;}
+.btn-full{width:100%;justify-content:center;}
+
+/* ALERT */
+.alert{padding:9px 13px;border-radius:6px;font-size:13px;margin-bottom:12px;display:none;}
+.alert.on{display:block;}
+.a-red{background:#fee2e2;color:#991b1b;border:1px solid #fca5a5;}
+.a-green{background:#dcfce7;color:#166534;border:1px solid #86efac;}
+.a-blue{background:#dbeafe;color:#1e3a8a;border:1px solid #93c5fd;}
+.a-yellow{background:#fef9c3;color:#854d0e;border:1px solid #fde047;}
+
+/* CARD */
+.card{background:#fff;border:1px solid #e2e8f0;border-radius:8px;padding:18px;margin-bottom:14px;}
+.card-hdr{font-size:14px;font-weight:700;color:#1e40af;margin-bottom:14px;padding-bottom:10px;border-bottom:1px solid #f1f5f9;display:flex;align-items:center;gap:7px;}
+
+/* STATS */
+.stats{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:16px;}
+.sbox{flex:1;min-width:90px;background:#fff;border:1px solid #e2e8f0;border-radius:8px;padding:12px 10px;text-align:center;}
+.sbox .sn{font-size:26px;font-weight:800;}
+.sbox .sl{font-size:11px;color:#64748b;margin-top:2px;}
+.sbox.c-blue .sn{color:#1e40af;} .sbox.c-green .sn{color:#166534;}
+.sbox.c-red .sn{color:#dc2626;} .sbox.c-yellow .sn{color:#d97706;}
+.sbox.c-gray .sn{color:#64748b;} .sbox.c-purple .sn{color:#7c3aed;}
+
+/* TABS */
+.tabs{background:#fff;border-bottom:2px solid #e2e8f0;display:flex;padding:0 20px;position:sticky;top:46px;z-index:90;}
+.tab{padding:11px 18px;cursor:pointer;border-bottom:3px solid transparent;margin-bottom:-2px;font-size:13px;font-weight:600;color:#64748b;}
+.tab.on{color:#1e40af;border-bottom-color:#1e40af;}
+
+/* TABLE */
+.tbl-wrap{overflow-x:auto;}
+table{width:100%;border-collapse:collapse;background:#fff;min-width:700px;}
+table th{background:#f8fafc;padding:9px 13px;text-align:left;font-size:11px;font-weight:700;color:#64748b;text-transform:uppercase;letter-spacing:.4px;border-bottom:1px solid #e2e8f0;white-space:nowrap;}
+table td{padding:9px 13px;border-bottom:1px solid #f8fafc;font-size:13px;vertical-align:middle;}
+table tr:last-child td{border-bottom:none;}
+table tr:hover td{background:#f8fafc;}
+
+/* BADGES */
+.badge{display:inline-block;padding:2px 9px;border-radius:20px;font-size:11px;font-weight:700;white-space:nowrap;}
+.b-open{background:#f1f5f9;color:#475569;}
+.b-new{background:#ede9fe;color:#5b21b6;}
+.b-prog{background:#dbeafe;color:#1e40af;}
+.b-solved{background:#dcfce7;color:#166534;}
+.b-partial{background:#fef9c3;color:#854d0e;}
+.b-pend{background:#fee2e2;color:#991b1b;}
+.b-cat{background:#eff6ff;color:#1e40af;border:1px solid #bfdbfe;}
+.b-source-cust{background:#f0fdf4;color:#166534;border:1px solid #bbf7d0;font-size:10px;}
+.b-source-eng{background:#fffbeb;color:#92400e;border:1px solid #fde68a;font-size:10px;}
+
+/* REQUEST CARD (customer/tech view) */
+.req-card{background:#fff;border:1px solid #e2e8f0;border-radius:8px;margin-bottom:12px;overflow:hidden;}
+.req-card-top{display:flex;justify-content:space-between;align-items:center;padding:11px 16px;border-bottom:1px solid #f1f5f9;background:#f8fafc;flex-wrap:wrap;gap:6px;}
+.req-card-body{padding:14px 16px;}
+.req-card-footer{padding:10px 16px;border-top:1px solid #f1f5f9;background:#fafafa;display:flex;gap:8px;flex-wrap:wrap;}
+
+/* INFO TABLE */
+.info-tbl{width:100%;border-collapse:collapse;}
+.info-tbl td{padding:6px 8px;font-size:13px;border-bottom:1px solid #f1f5f9;}
+.info-tbl td:first-child{font-weight:600;color:#64748b;width:38%;white-space:nowrap;}
+.info-tbl tr:last-child td{border-bottom:none;}
+
+/* SECTION HDR */
+.sec{background:#eff6ff;border:1px solid #bfdbfe;border-radius:5px;padding:6px 11px;font-size:11px;font-weight:800;color:#1e40af;text-transform:uppercase;letter-spacing:.5px;margin:14px 0 10px;}
+
+/* PENDING BOX */
+.pend-box{background:#fff5f5;border:1px solid #fecaca;border-radius:7px;padding:14px;margin-top:8px;display:none;}
+.pend-box.on{display:block;}
+
+/* PHOTO */
+.ph-label{display:inline-flex;align-items:center;gap:6px;padding:7px 13px;border:2px dashed #cbd5e1;border-radius:6px;cursor:pointer;color:#64748b;font-size:12px;}
+.ph-label:hover{border-color:#1e40af;color:#1e40af;}
+.ph-grid{display:flex;flex-wrap:wrap;gap:7px;margin-top:8px;}
+.ph-item{position:relative;}
+.ph-item img{width:70px;height:70px;object-fit:cover;border-radius:5px;border:1px solid #e2e8f0;cursor:pointer;}
+.ph-rm{position:absolute;top:-5px;right:-5px;width:17px;height:17px;border-radius:50%;background:#dc2626;color:#fff;border:none;font-size:9px;cursor:pointer;font-weight:700;}
+
+/* SIG PAD */
+.sig-wrap{border:1px solid #cbd5e1;border-radius:6px;overflow:hidden;}
+.sig-wrap canvas{display:block;width:100%;cursor:crosshair;touch-action:none;}
+.sig-ctrl{display:flex;justify-content:flex-end;padding:5px 8px;background:#f8fafc;border-top:1px solid #e2e8f0;}
+
+/* EMPTY */
+.empty{text-align:center;padding:40px;color:#94a3b8;}
+.empty .ei{font-size:36px;margin-bottom:8px;}
+
+/* PAGE CONTENT */
+.pg-body{max-width:1050px;margin:0 auto;padding:20px;}
+.pg-body-sm{max-width:700px;margin:0 auto;padding:20px;}
+
+/* BACK ROW */
+.back-row{display:flex;align-items:center;gap:10px;margin-bottom:16px;}
+.back-row h2{font-size:16px;font-weight:700;}
+
+/* TOAST */
+#toast{position:fixed;bottom:20px;right:20px;z-index:9999;display:none;padding:11px 18px;border-radius:7px;font-size:13px;color:#fff;box-shadow:0 4px 16px rgba(0,0,0,.25);max-width:300px;}
+
+/* PRINT */
+@media print{
+  @page{size:A4 landscape;margin:10mm;}
+  body *{visibility:hidden;}
+  #print-area,#print-area *{visibility:visible;}
+  #print-area{position:fixed;top:0;left:0;width:100%;}
+  .no-print{display:none!important;}
+}
+#print-area{display:none;font-family:Arial,sans-serif;font-size:10.5px;color:#111;}
+.rpt-sheet{width:100%;border-collapse:collapse;}
+.rpt-copy{width:48%;vertical-align:top;border:1.5px solid #1e3a5f;}
+.rpt-hdr{background:#1e3a5f;color:#fff;padding:10px 12px;}
+.rpt-hdr .co{font-size:14px;font-weight:800;}
+.rpt-hdr .ti{font-size:9px;text-transform:uppercase;letter-spacing:1px;opacity:.8;}
+.rpt-hdr .cp{float:right;background:rgba(255,255,255,.15);padding:3px 8px;border-radius:3px;font-size:9px;font-weight:700;text-transform:uppercase;}
+.rpt-meta{background:#f0f4ff;padding:5px 11px;font-size:9px;color:#374151;display:flex;gap:12px;}
+.rpt-sec{background:#e8f0fe;padding:5px 10px;font-size:9px;font-weight:800;text-transform:uppercase;color:#1e3a5f;border-top:1px solid #c7d7fc;border-bottom:1px solid #c7d7fc;letter-spacing:.5px;}
+.rpt-r{display:flex;border-bottom:1px solid #f1f5f9;}
+.rpt-r .rk{background:#f8fafc;padding:5px 8px;font-weight:700;color:#64748b;font-size:9px;width:36%;flex-shrink:0;}
+.rpt-r .rv{padding:5px 8px;font-size:10px;color:#0f172a;white-space:pre-wrap;word-break:break-word;}
+.rpt-sig{display:flex;}
+.rpt-sc{flex:1;padding:9px 10px 6px;text-align:center;border-right:1px solid #e2e8f0;}
+.rpt-sc:last-child{border-right:none;}
+.rpt-sc .sl{font-size:8px;color:#64748b;text-transform:uppercase;margin-bottom:3px;}
+.rpt-sc img{max-height:42px;max-width:100%;display:block;margin:0 auto 3px;object-fit:contain;}
+.rpt-sc .sln{border-top:1px solid #cbd5e1;margin:26px 8px 4px;}
+.rpt-sc .sn{font-size:9px;font-weight:700;color:#1e293b;}
+.rpt-ft{background:#1e3a5f;color:rgba(255,255,255,.7);padding:5px 10px;font-size:8px;text-align:center;}
+.rpt-ph{display:flex;flex-wrap:wrap;gap:4px;padding:5px 10px;}
+.rpt-ph img{width:54px;height:54px;object-fit:cover;border-radius:3px;border:1px solid #e2e8f0;}
+.rpt-gap{width:4%;}
+.rpt-badge{display:inline-block;padding:2px 7px;border-radius:10px;font-size:8px;font-weight:700;}
+
+@media(max-width:650px){.row2,.row3{grid-template-columns:1fr;}.stats{gap:7px;}.sbox{min-width:80px;}}
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<div class="nav" id="main-nav" style="display:none;">
+  <h1>⚙️ FieldServe</h1>
+  <div class="nav-right">
+    <span id="nav-name"></span>
+    <span class="role-tag" id="nav-role"></span>
+    <button class="nav-btn" onclick="logout()">Logout</button>
+  </div>
+</div>
+
+<!-- ================================================ LOGIN -->
+<div class="pg on" id="pg-login">
+  <div class="login-wrap">
+    <div class="login-card">
+      <div class="logo">
+        <div class="icon">⚙️</div>
+        <h2>FieldServe</h2>
+        <p>Secure Service Management</p>
+      </div>
+
+      <div id="login-step-1">
+        <div style="display:flex; flex-direction:column; gap:12px; margin-top: 30px;">
+          <button class="btn btn-outline btn-full" style="padding:14px; font-size:15px;" onclick="showLoginForm('customer')">👤 Login as Customer</button>
+          <button class="btn btn-outline btn-full" style="padding:14px; font-size:15px;" onclick="showLoginForm('engineer')">👷 Login as Engineer</button>
+          <button class="btn btn-outline btn-full" style="padding:14px; font-size:15px;" onclick="showLoginForm('technician')">🔧 Login as Technician</button>
+        </div>
+      </div>
+
+      <div id="login-step-2" style="display:none;">
+        <div style="display:flex; align-items:center; margin-bottom:16px; gap:8px;">
+          <button class="btn btn-gray btn-sm" onclick="hideLoginForm()">← Back</button>
+          <h3 id="login-role-title" style="font-size:15px; color:#1e40af;"></h3>
+        </div>
+        
+        <div class="alert a-red" id="l-err"></div>
+        
+        <div class="fg" id="fg-name" style="display:none;">
+          <label>Full Name</label>
+          <input type="text" id="l-n" placeholder="Enter your full name" />
+        </div>
+        <div class="fg">
+          <label>Email Address</label>
+          <input type="text" id="l-u" placeholder="Enter your email" />
+        </div>
+        <div class="fg">
+          <label>Password</label>
+          <input type="password" id="l-p" placeholder="Enter your password" onkeydown="if(event.key==='Enter')doLoginOrSignup()" />
+        </div>
+        
+        <button class="btn btn-blue btn-full" id="btn-login-submit" style="margin-top: 10px; padding: 12px; font-size: 14px;" onclick="doLoginOrSignup()">🔒 Secure Sign In</button>
+
+        <div style="text-align:center; margin-top:16px; font-size:13px;">
+          <a href="#" id="toggle-signup" onclick="toggleSignupMode(event)" style="color:#1e40af; text-decoration:none; font-weight:700;">Don't have an account? Sign Up</a>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<!-- ================================================ CUSTOMER DASHBOARD -->
+<div class="pg" id="pg-cust">
+  <div class="tabs">
+    <div class="tab on" id="ct-my" onclick="custTab('my')">📋 My Complaints</div>
+    <div class="tab" id="ct-new" onclick="custTab('new')">➕ New Complaint</div>
+  </div>
+
+  <!-- My Complaints -->
+  <div class="pg-body" id="cust-my-page">
+    <div class="stats" id="cust-stats"></div>
+    <div id="cust-list"></div>
+  </div>
+
+  <!-- New Complaint -->
+  <div class="pg-body-sm" id="cust-new-page" style="display:none;">
+    <div class="back-row">
+      <button class="btn btn-gray btn-sm" onclick="custTab('my')">← Back</button>
+      <h2>Submit New Complaint</h2>
+    </div>
+    <div class="alert a-red" id="cust-new-err"></div>
+    <div class="alert a-green" id="cust-new-ok"></div>
+
+    <div class="card">
+      <div class="card-hdr">🔍 What is your problem?</div>
+      <div class="fg">
+        <label>Problem Category <span class="req">*</span></label>
+        <select id="cc-cat">
+          <option value="">Select type of problem</option>
+          <option>Electrical</option><option>Mechanical</option><option>Software</option>
+          <option>Hardware</option><option>Network / Connectivity</option><option>Installation</option>
+          <option>Maintenance</option><option>Inspection / Calibration</option>
+          <option>Plumbing</option><option>HVAC</option><option>Other</option>
+        </select>
+      </div>
+      <div class="fg">
+        <label>Describe Your Problem <span class="req">*</span></label>
+        <textarea id="cc-desc" rows="4" placeholder="Tell us what is happening. What stopped working? Since when? Any error messages?"></textarea>
+      </div>
+      <div class="fg">
+        <label>Your Address / Location <span class="req">*</span></label>
+        <textarea id="cc-addr" rows="2" placeholder="Your full address where the technician should come"></textarea>
+      </div>
+      <div class="fg">
+        <label>GPS Location <span style="color:#94a3b8;font-size:11px;">(optional)</span></label>
+        <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+          <button class="btn btn-gray btn-sm" onclick="captureGPS('cc-gps-txt')">📍 Capture My Location</button>
+          <span id="cc-gps-txt" style="font-size:12px;color:#64748b;">Not captured</span>
+        </div>
+        <div class="hint">Helps technician find your location easily.</div>
+      </div>
+    </div>
+
+    <div style="display:flex;justify-content:flex-end;gap:8px;">
+      <button class="btn btn-gray" onclick="custTab('my')">Cancel</button>
+      <button class="btn btn-blue" onclick="custSubmitComplaint()">✅ Submit Complaint</button>
+    </div>
+  </div>
+
+  <!-- Complaint Detail (Customer) -->
+  <div class="pg-body-sm" id="cust-detail-page" style="display:none;">
+    <div class="back-row">
+      <button class="btn btn-gray btn-sm" onclick="custTab('my')">← Back</button>
+      <h2 id="cust-detail-title">Complaint Detail</h2>
+    </div>
+    <div id="cust-detail-body"></div>
+  </div>
+</div>
+
+<!-- ================================================ ENGINEER DASHBOARD -->
+<div class="pg" id="pg-eng">
+  <div class="tabs">
+    <div class="tab on" id="et-all" onclick="engTab('all')">📋 All Requests</div>
+    <div class="tab" id="et-new" onclick="engTab('new')">➕ New Request</div>
+  </div>
+
+  <!-- All Requests -->
+  <div class="pg-body" id="eng-all-page">
+    <div class="stats" id="eng-stats"></div>
+
+    <!-- Filter bar -->
+    <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:12px;">
+      <input id="eng-search" style="padding:7px 11px;border:1px solid #cbd5e1;border-radius:6px;font-size:13px;width:210px;outline:none;" placeholder="🔍 Search..." oninput="renderEngTable()"/>
+      <div style="display:flex;gap:5px;flex-wrap:wrap;" id="eng-flt">
+        <span class="badge b-cat" style="cursor:pointer;padding:5px 11px;" data-f="All" onclick="setEngF(this)">All</span>
+        <span class="badge b-open" style="cursor:pointer;padding:5px 11px;" data-f="Open" onclick="setEngF(this)">Open</span>
+        <span class="badge b-new" style="cursor:pointer;padding:5px 11px;" data-f="Assigned" onclick="setEngF(this)">Assigned</span>
+        <span class="badge b-prog" style="cursor:pointer;padding:5px 11px;" data-f="In Progress" onclick="setEngF(this)">In Progress</span>
+        <span class="badge b-solved" style="cursor:pointer;padding:5px 11px;" data-f="Solved" onclick="setEngF(this)">Solved</span>
+        <span class="badge b-pend" style="cursor:pointer;padding:5px 11px;" data-f="Pending" onclick="setEngF(this)">Pending</span>
+      </div>
+    </div>
+
+    <div class="card" style="padding:0;">
+      <div class="tbl-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>SR No.</th><th>Source</th><th>Customer</th><th>Category</th>
+              <th>Problem</th><th>Technician</th><th>Status</th><th>Date</th><th>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="eng-tbody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- New Request (Engineer enters on behalf of illiterate customer) -->
+  <div class="pg-body-sm" id="eng-new-page" style="display:none;">
+    <div class="back-row">
+      <button class="btn btn-gray btn-sm" onclick="engTab('all')">← Back</button>
+      <h2>New Request — Enter on Behalf of Customer</h2>
+    </div>
+    <div class="alert a-yellow on">
+      📞 Use this when a customer <strong>calls you on phone</strong> or <strong>visits in person</strong> and cannot use the app themselves.
+    </div>
+    <div class="alert a-red" id="eng-new-err"></div>
+
+    <div class="card">
+      <div class="card-hdr">👤 Customer Details</div>
+      <div class="row2">
+        <div class="fg"><label>Customer Name <span class="req">*</span></label><input id="ec-name" placeholder="Full name"/></div>
+        <div class="fg"><label>Company / Organization</label><input id="ec-co" placeholder="Company name (if any)"/></div>
+      </div>
+      <div class="row2">
+        <div class="fg"><label>Contact Number <span class="req">*</span></label><input id="ec-ph" placeholder="Phone number"/></div>
+        <div class="fg"><label>Email <span style="color:#94a3b8;font-size:11px;">(optional)</span></label><input id="ec-em" placeholder="email@example.com"/></div>
+      </div>
+      <div class="fg"><label>Customer Address <span class="req">*</span></label><textarea id="ec-addr" rows="2" placeholder="Full address"></textarea></div>
+      <div class="fg">
+        <label>GPS Location <span style="color:#94a3b8;font-size:11px;">(optional)</span></label>
+        <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+          <button class="btn btn-gray btn-sm" onclick="captureGPS('ec-gps-txt')">📍 Capture GPS</button>
+          <span id="ec-gps-txt" style="font-size:12px;color:#64748b;">Not captured</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-hdr">🔍 Problem Details</div>
+      <div class="row2">
+        <div class="fg">
+          <label>Problem Category <span class="req">*</span></label>
+          <select id="ec-cat">
+            <option value="">Select category</option>
+            <option>Electrical</option><option>Mechanical</option><option>Software</option>
+            <option>Hardware</option><option>Network / Connectivity</option><option>Installation</option>
+            <option>Maintenance</option><option>Inspection / Calibration</option>
+            <option>Plumbing</option><option>HVAC</option><option>Other</option>
+          </select>
+        </div>
+        <div class="fg">
+          <label>Assign Technician <span class="req">*</span></label>
+          <select id="ec-tech"></select>
+        </div>
+      </div>
+      <div class="fg"><label>Problem Description <span class="req">*</span></label><textarea id="ec-desc" rows="4" placeholder="Describe the customer's problem in detail..."></textarea></div>
+    </div>
+
+    <div style="display:flex;justify-content:flex-end;gap:8px;">
+      <button class="btn btn-gray" onclick="engTab('all')">Cancel</button>
+      <button class="btn btn-blue" onclick="engCreateReq()">✅ Create Request</button>
+    </div>
+  </div>
+
+  <!-- Assign Modal (for customer-submitted complaints) -->
+  <div id="assign-modal" style="display:none;position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(0,0,0,.45);z-index:200;align-items:center;justify-content:center;">
+    <div style="background:#fff;border-radius:10px;padding:24px;width:360px;max-width:95%;">
+      <h3 style="margin-bottom:14px;font-size:15px;">👷 Assign Technician</h3>
+      <div class="fg"><label>Select Technician <span class="req">*</span></label><select id="assign-tech-sel"></select></div>
+      <div id="assign-err" class="alert a-red"></div>
+      <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:10px;">
+        <button class="btn btn-gray" onclick="closeAssign()">Cancel</button>
+        <button class="btn btn-blue" onclick="doAssign()">✅ Assign</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- View Request (Engineer) -->
+  <div class="pg-body-sm" id="eng-view-page" style="display:none;">
+    <div class="back-row">
+      <button class="btn btn-gray btn-sm" onclick="engTab('all')">← Back</button>
+      <h2 id="eng-view-title">Request Detail</h2>
+    </div>
+    <div id="eng-view-body"></div>
+  </div>
+</div>
+
+<!-- ================================================ TECHNICIAN DASHBOARD -->
+<div class="pg" id="pg-tech">
+  <div class="pg-body">
+    <div class="stats" id="tech-stats"></div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:12px;">
+      <input id="tech-search" style="padding:7px 11px;border:1px solid #cbd5e1;border-radius:6px;font-size:13px;width:210px;outline:none;" placeholder="🔍 Search..." oninput="renderTechList()"/>
+      <div style="display:flex;gap:5px;flex-wrap:wrap;" id="tech-flt">
+        <span class="badge b-cat" style="cursor:pointer;padding:5px 11px;" data-f="All" onclick="setTechF(this)">All</span>
+        <span class="badge b-new" style="cursor:pointer;padding:5px 11px;" data-f="Assigned" onclick="setTechF(this)">Assigned</span>
+        <span class="badge b-prog" style="cursor:pointer;padding:5px 11px;" data-f="In Progress" onclick="setTechF(this)">In Progress</span>
+        <span class="badge b-solved" style="cursor:pointer;padding:5px 11px;" data-f="Solved" onclick="setTechF(this)">Solved</span>
+        <span class="badge b-pend" style="cursor:pointer;padding:5px 11px;" data-f="Pending" onclick="setTechF(this)">Pending</span>
+      </div>
+    </div>
+    <div id="tech-list"></div>
+  </div>
+
+  <!-- Update Field Report -->
+  <div class="pg-body-sm" id="tech-update-page" style="display:none;">
+    <div class="back-row">
+      <button class="btn btn-gray btn-sm" onclick="techGoBack()">← Back</button>
+      <h2 id="tech-upd-title">Update Field Report</h2>
+    </div>
+    <div class="alert a-red" id="upd-err"></div>
+
+    <div class="card">
+      <div class="card-hdr">🔍 On-Site Inspection</div>
+      <div class="fg"><label>Inspection Details <span class="req">*</span></label><textarea id="u-insp" rows="3" placeholder="What did you observe at the site?"></textarea></div>
+      <div class="fg"><label>Root Cause</label><textarea id="u-cause" rows="2" placeholder="Why did the problem occur? (if identified)"></textarea></div>
+    </div>
+    <div class="card">
+      <div class="card-hdr">⚙️ Work Done</div>
+      <div class="fg"><label>Action Taken <span class="req">*</span></label><textarea id="u-action" rows="3" placeholder="What did you do to fix the problem?"></textarea></div>
+      <div class="fg"><label>Spare Parts Used</label><input id="u-parts" placeholder="List parts used (leave blank if none)"/></div>
+      <div class="fg"><label>Remarks</label><textarea id="u-rem" rows="2" placeholder="Any additional notes..."></textarea></div>
+    </div>
+    <div class="card">
+      <div class="card-hdr">📷 Photos <span style="font-size:11px;font-weight:400;color:#94a3b8;">(optional)</span></div>
+      <label class="ph-label" for="u-photos">📷 Add Site Photos</label>
+      <input type="file" id="u-photos" accept="image/*" multiple style="display:none;" onchange="addPhotos(this)"/>
+      <div class="ph-grid" id="ph-grid"></div>
+    </div>
+    <div class="card">
+      <div class="card-hdr">📊 Final Status</div>
+      <div class="fg">
+        <label>Resolution Status <span class="req">*</span></label>
+        <select id="u-status" onchange="togglePend()">
+          <option value="">Select status</option>
+          <option value="Solved">✅ Solved — Issue fully resolved</option>
+          <option value="Partially Solved">⚠️ Partially Solved</option>
+          <option value="Pending">🔴 Pending — Needs follow-up</option>
+        </select>
+      </div>
+      <div class="pend-box" id="pend-box">
+        <div class="sec">⚠️ Pending / Partial Details</div>
+        <div class="fg"><label>Reason <span class="req">*</span></label><textarea id="u-reason" rows="2" placeholder="Why was it not fully solved?"></textarea></div>
+        <div class="row2">
+          <div class="fg"><label>Next Action</label><input id="u-next" placeholder="What needs to be done next?"/></div>
+          <div class="fg"><label>Next Visit Date</label><input type="date" id="u-ndate"/></div>
+        </div>
+      </div>
+    </div>
+    <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:4px;">
+      <button class="btn btn-gray" onclick="techGoBack()">Cancel</button>
+      <button class="btn btn-blue" onclick="saveReport()">💾 Save Field Report</button>
+    </div>
+  </div>
+</div>
+
+<!-- ================================================ REPORT VIEW -->
+<div class="pg" id="pg-report">
+  <div class="nav" style="display:flex;background:#166534;">
+    <h1>📄 Service Report — Two Copies</h1>
+    <div>
+      <button class="nav-btn" onclick="window.print()" style="background:#14532d;">🖨️ Print Both Copies</button>
+      <button class="nav-btn" onclick="closeReport()">← Back</button>
+    </div>
+  </div>
+  <div class="pg-body-sm no-print">
+    <div class="card">
+      <div class="card-hdr">✍️ Collect Signatures Before Printing</div>
+      <div class="row2">
+        <div class="fg"><label>Customer Signature</label>
+          <div class="sig-wrap"><canvas id="cs-pad" width="300" height="100"></canvas>
+          <div class="sig-ctrl"><button class="btn btn-gray btn-sm" onclick="clrSig('cs-pad')">🗑 Clear</button></div></div>
+        </div>
+        <div class="fg"><label>Technician Signature</label>
+          <div class="sig-wrap"><canvas id="ts-pad" width="300" height="100"></canvas>
+          <div class="sig-ctrl"><button class="btn btn-gray btn-sm" onclick="clrSig('ts-pad')">🗑 Clear</button></div></div>
+        </div>
+      </div>
+    </div>
+    <p style="text-align:center;color:#64748b;font-size:12px;margin-bottom:14px;">↓ Preview of what will print</p>
+  </div>
+  <div class="pg-body" style="padding-top:0;">
+    <div id="print-area">
+      <table class="rpt-sheet"><tr>
+        <td class="rpt-copy" id="rpt-left"></td>
+        <td class="rpt-gap"></td>
+        <td class="rpt-copy" id="rpt-right"></td>
+      </tr></table>
+    </div>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div id="toast"></div>
+
+<script>
+// =============================================
+// SEED DATA
+// =============================================
+let USERS = JSON.parse(localStorage.getItem('fsm3_users'));
+if (!USERS) {
+  USERS = [
+    {id:'u1',un:'engineer1',pw:'eng123',name:'Arun Kumar',role:'engineer'},
+    {id:'u2',un:'engineer2',pw:'eng456',name:'Priya Sharma',role:'engineer'},
+    {id:'u3',un:'tech1',    pw:'tech123',name:'Rajan Mehta',role:'technician'},
+    {id:'u4',un:'tech2',    pw:'tech456',name:'Suresh Patel',role:'technician'},
+    {id:'u5',un:'tech3',    pw:'tech789',name:'Divya Nair',role:'technician'},
+    {id:'u6',un:'customer1',pw:'cust123',name:'Rajesh Kumar',role:'customer',phone:'9876540001',company:'ABC Traders',address:'12, MG Road, Chennai'},
+  ];
+  localStorage.setItem('fsm3_users', JSON.stringify(USERS));
+}
+
+
+
+let CU=null; // current user
+let loginRole='customer';
+let selectedLoginRole='';
+let photos=[];
+let gpsData={};
+let curReqId=null;
+let engFilter='All';
+let techFilter='All';
+let assigningId=null;
+let csPad=null,tsPad=null;
+
+// =============================================
+// DATA HELPERS
+// =============================================
+const getU=id=>USERS.find(u=>u.id===id)||null;
+const getTechs=()=>USERS.filter(u=>u.role==='technician');
+const getEngineers=()=>USERS.filter(u=>u.role==='engineer');
+const getReqs=()=>JSON.parse(localStorage.getItem('fsm3_reqs')||'[]');
+const saveReqs=r=>localStorage.setItem('fsm3_reqs',JSON.stringify(r));
+const getReq=id=>getReqs().find(r=>r.id===id)||null;
+
+function mkReq(data){
+  const r={id:'SR-'+Date.now(),createdAt:new Date().toISOString(),updatedAt:new Date().toISOString(),
+    fieldUpdate:null,custSig:null,techSig:null,...data};
+  const reqs=getReqs(); reqs.push(r); saveReqs(reqs); return r;
+}
+function upReq(id,data){
+  const reqs=getReqs(),i=reqs.findIndex(r=>r.id===id);
+  if(i<0)return null;
+  reqs[i]={...reqs[i],...data,updatedAt:new Date().toISOString()};
+  saveReqs(reqs); return reqs[i];
+}
+
+// =============================================
+// AUTH
+// =============================================
+function showLoginForm(role){
+  selectedLoginRole=role;
+  document.getElementById('login-step-1').style.display='none';
+  document.getElementById('login-step-2').style.display='block';
+  document.getElementById('l-err').classList.remove('on');
+  const titles={'customer':'👤 Customer Login','engineer':'👷 Engineer Login','technician':'🔧 Technician Login'};
+  document.getElementById('login-role-title').textContent=titles[role];
+}
+let isSignupMode = false;
+function toggleSignupMode(e){
+  if(e) e.preventDefault();
+  isSignupMode = !isSignupMode;
+  document.getElementById('l-err').classList.remove('on');
+  if (isSignupMode) {
+    document.getElementById('fg-name').style.display = 'block';
+    document.getElementById('btn-login-submit').textContent = '📝 Create Account & Sign In';
+    document.getElementById('toggle-signup').textContent = 'Already have an account? Login';
+  } else {
+    document.getElementById('fg-name').style.display = 'none';
+    document.getElementById('btn-login-submit').textContent = '🔒 Secure Sign In';
+    document.getElementById('toggle-signup').textContent = "Don't have an account? Sign Up";
+  }
+}
+
+function hideLoginForm(){
+  document.getElementById('login-step-2').style.display='none';
+  document.getElementById('login-step-1').style.display='block';
+  document.getElementById('l-u').value='';
+  document.getElementById('l-p').value='';
+  document.getElementById('l-n').value='';
+  isSignupMode = true; // Set opposite so toggle sets it to false cleanly
+  toggleSignupMode(); 
+}
+
+function doLoginOrSignup(){
+  const n=v('l-n');
+  const u=v('l-u');
+  const p=v('l-p');
+  const err=document.getElementById('l-err');
+  
+  if(!u || !p){ se(err, 'Please enter both email and password.'); return; }
+
+  if(isSignupMode){
+    if(!n){ se(err, 'Please enter your full name.'); return; }
+    if(USERS.find(x=>x.un===u)){ se(err, 'An account with this email already exists.'); return; }
+    
+    const newUser = {
+      id: 'u' + Date.now(),
+      un: u,
+      pw: p,
+      name: n,
+      role: selectedLoginRole
+    };
+    USERS.push(newUser);
+    localStorage.setItem('fsm3_users', JSON.stringify(USERS));
+    toast('Account created successfully!', 'green');
+  }
+
+  const user=USERS.find(x=>x.un===u&&x.pw===p);
+  if(!user){
+    // If the email exists but password is wrong
+    if(USERS.find(x=>x.un===u)){
+      se(err, 'Incorrect password. Please try again.');
+    } else {
+      se(err, 'Account not found! Please click "Sign Up" below to register.');
+    }
+    return;
+  }
+  
+  if(user.role !== selectedLoginRole){
+    se(err, `This account is registered as a ${user.role}. Please go back and select ${user.role}.`);
+    return;
+  }
+  
+  err.classList.remove('on');
+  CU=user; sessionStorage.setItem('fsm3_user',JSON.stringify(user));
+  document.getElementById('nav-name').textContent=user.name;
+  document.getElementById('nav-role').textContent=user.role;
+  document.getElementById('main-nav').style.display='flex';
+  
+  // Clear inputs for security
+  document.getElementById('l-u').value='';
+  document.getElementById('l-p').value='';
+  document.getElementById('l-n').value='';
+  
+  routeTo(user.role);
+}
+
+function logout(){
+  if(!confirm('Logout?'))return;
+  CU=null; sessionStorage.removeItem('fsm3_user');
+  document.getElementById('main-nav').style.display='none';
+  showPg('pg-login');
+  hideLoginForm();
+}
+
+function routeTo(role){
+  if(role==='customer'){showPg('pg-cust');custTab('my');}
+  else if(role==='engineer'){showPg('pg-eng');engTab('all');}
+  else{showPg('pg-tech');document.getElementById('tech-update-page').style.display='none';renderTechStats();renderTechList();}
+}
+
+// =============================================
+// PAGE ROUTING
+// =============================================
+function showPg(id){
+  ['pg-login','pg-cust','pg-eng','pg-tech','pg-report'].forEach(p=>{
+    const el=document.getElementById(p);if(el)el.classList.remove('on');
+  });
+  document.getElementById(id).classList.add('on');
+  window.scrollTo(0,0);
+}
+function showSub(pid,sids,showId){
+  sids.forEach(id=>{const el=document.getElementById(id);if(el)el.style.display='none';});
+  const el=document.getElementById(showId);if(el)el.style.display='block';
+  window.scrollTo(0,0);
+}
+
+// =============================================
+// CUSTOMER
+// =============================================
+function custTab(tab){
+  ['ct-my','ct-new'].forEach(t=>document.getElementById(t).classList.remove('on'));
+  document.getElementById('ct-'+tab).classList.add('on');
+  const subs=['cust-my-page','cust-new-page','cust-detail-page'];
+  if(tab==='my'){showSub('pg-cust',subs,'cust-my-page');renderCustStats();renderCustList();}
+  else{showSub('pg-cust',subs,'cust-new-page');resetCustForm();}
+}
+
+function renderCustStats(){
+  const all=getReqs().filter(r=>r.customerId===CU.id);
+  const s={total:all.length,open:all.filter(r=>r.status==='Open').length,
+    prog:all.filter(r=>r.status==='Assigned'||r.status==='In Progress').length,
+    solved:all.filter(r=>r.status==='Solved').length,
+    pend:all.filter(r=>r.status==='Pending'||r.status==='Partially Solved').length};
+  document.getElementById('cust-stats').innerHTML=`
+    <div class="sbox c-blue"><div class="sn">${s.total}</div><div class="sl">Total</div></div>
+    <div class="sbox c-gray"><div class="sn">${s.open}</div><div class="sl">Open</div></div>
+    <div class="sbox c-purple"><div class="sn">${s.prog}</div><div class="sl">In Progress</div></div>
+    <div class="sbox c-green"><div class="sn">${s.solved}</div><div class="sl">Solved</div></div>
+    <div class="sbox c-red"><div class="sn">${s.pend}</div><div class="sl">Pending</div></div>`;
+}
+
+function renderCustList(){
+  let list=getReqs().filter(r=>r.customerId===CU.id)
+    .sort((a,b)=>new Date(b.createdAt)-new Date(a.createdAt));
+  const c=document.getElementById('cust-list');
+  if(!list.length){c.innerHTML=`<div class="empty"><div class="ei">📋</div><p>No complaints yet.<br/>Click <strong>+ New Complaint</strong> to submit one.</p></div>`;return;}
+  c.innerHTML=list.map(r=>`
+    <div class="req-card">
+      <div class="req-card-top">
+        <div><span style="font-family:monospace;font-size:12px;color:#1e40af;font-weight:700;">${r.id}</span>
+          <span style="margin-left:8px;">${stBadge(r.status)}</span>
+          <span style="margin-left:6px;" class="badge b-cat">${esc(r.category)}</span>
+        </div>
+        <span style="font-size:11px;color:#94a3b8;">${fmtD(r.createdAt)}</span>
+      </div>
+      <div class="req-card-body">
+        <p style="font-size:13px;line-height:1.6;color:#374151;">${trunc(r.problemDescription,120)}</p>
+        ${r.technicianId?`<p style="font-size:12px;color:#64748b;margin-top:6px;">🔧 Technician: <strong>${esc(getU(r.technicianId)?.name||'—')}</strong></p>`:'<p style="font-size:12px;color:#94a3b8;margin-top:6px;">⏳ Awaiting engineer to assign a technician...</p>'}
+      </div>
+      <div class="req-card-footer">
+        <button class="btn btn-outline btn-sm" onclick="custViewDetail('${r.id}')">👁 View Details</button>
+        ${(r.status==='Solved'||r.status==='Partially Solved')?`<button class="btn btn-green btn-sm" onclick="openReport('${r.id}')">📄 View Report</button>`:''}
+      </div>
+    </div>`).join('');
+}
+
+function custViewDetail(id){
+  const r=getReq(id);if(!r)return;
+  const tech=getU(r.technicianId);
+  document.getElementById('cust-detail-title').textContent=r.id;
+  let html=`
+    <div class="card">
+      <div class="card-hdr">📋 Complaint Info</div>
+      <table class="info-tbl">
+        <tr><td>SR Number</td><td style="font-family:monospace;color:#1e40af;">${r.id}</td></tr>
+        <tr><td>Status</td><td>${stBadge(r.status)}</td></tr>
+        <tr><td>Category</td><td><span class="badge b-cat">${esc(r.category)}</span></td></tr>
+        <tr><td>Submitted On</td><td>${fmtDT(r.createdAt)}</td></tr>
+        <tr><td>Your Address</td><td>${esc(r.address)}</td></tr>
+      </table>
+    </div>
+    <div class="card">
+      <div class="card-hdr">📝 Problem Description</div>
+      <p style="line-height:1.7;color:#374151;">${esc(r.problemDescription)}</p>
+    </div>`;
+  if(tech){html+=`<div class="card"><div class="card-hdr">🔧 Assigned Technician</div>
+    <table class="info-tbl"><tr><td>Name</td><td>${esc(tech.name)}</td></tr>
+    <tr><td>Status</td><td>${stBadge(r.status)}</td></tr></table></div>`;}
+  if(r.fieldUpdate){const fu=r.fieldUpdate;html+=`
+    <div class="card"><div class="card-hdr">✅ Work Report</div>
+      <table class="info-tbl">
+        <tr><td>Action Taken</td><td>${esc(fu.action)}</td></tr>
+        <tr><td>Root Cause</td><td>${esc(fu.cause)||'—'}</td></tr>
+        <tr><td>Parts Used</td><td>${esc(fu.parts)||'None'}</td></tr>
+        <tr><td>Final Status</td><td>${stBadge(r.status)}</td></tr>
+        ${fu.reason?`<tr><td>Pending Reason</td><td>${esc(fu.reason)}</td></tr>`:''}
+        ${fu.nextDate?`<tr><td>Next Visit</td><td>${fmtD(fu.nextDate)}</td></tr>`:''}
+      </table></div>`;}
+  html+=`<div style="display:flex;gap:8px;margin-top:4px;">
+    <button class="btn btn-gray" onclick="custTab('my')">← Back</button>
+    ${(r.status==='Solved'||r.status==='Partially Solved')?`<button class="btn btn-green" onclick="openReport('${r.id}')">📄 View Report</button>`:''}
+  </div>`;
+  document.getElementById('cust-detail-body').innerHTML=html;
+  showSub('pg-cust',['cust-my-page','cust-new-page','cust-detail-page'],'cust-detail-page');
+}
+
+function resetCustForm(){
+  ['cc-cat','cc-desc','cc-addr'].forEach(id=>{const e=document.getElementById(id);if(e)e.value='';});
+  document.getElementById('cc-gps-txt').textContent='Not captured';
+  gpsData.cust=null;
+  document.getElementById('cust-new-err').classList.remove('on');
+  document.getElementById('cust-new-ok').classList.remove('on');
+}
+
+function custSubmitComplaint(){
+  const cat=v('cc-cat'),desc=v('cc-desc'),addr=v('cc-addr');
+  const err=document.getElementById('cust-new-err'),ok=document.getElementById('cust-new-ok');
+  if(!cat||!desc||!addr){se(err,'Please fill in all required fields.');return;}
+  err.classList.remove('on');
+  const req=mkReq({
+    customerId:CU.id,
+    customerName:CU.name,
+    companyName:CU.company||'—',
+    contactNumber:CU.phone||'—',
+    address:addr,
+    gpsLat:gpsData.cust?gpsData.cust.lat:null,
+    gpsLng:gpsData.cust?gpsData.cust.lng:null,
+    category:cat,problemDescription:desc,
+    engineerId:null,technicianId:null,
+    status:'Open',
+    source:'customer',
+  });
+  ok.textContent=`✅ Complaint submitted! Your SR Number: ${req.id}. An engineer will review and assign a technician.`;
+  ok.classList.add('on');
+  err.classList.remove('on');
+  setTimeout(()=>custTab('my'),2500);
+}
+
+// =============================================
+// ENGINEER
+// =============================================
+function engTab(tab){
+  ['et-all','et-new'].forEach(t=>document.getElementById(t).classList.remove('on'));
+  document.getElementById('et-'+tab).classList.add('on');
+  const subs=['eng-all-page','eng-new-page','eng-view-page'];
+  if(tab==='all'){showSub('pg-eng',subs,'eng-all-page');renderEngStats();renderEngTable();}
+  else if(tab==='new'){
+    showSub('pg-eng',subs,'eng-new-page');
+    const sel=document.getElementById('ec-tech');
+    sel.innerHTML='<option value="">Select technician</option>'+getTechs().map(t=>`<option value="${t.id}">${t.name}</option>`).join('');
+    resetEngForm();
+  }
+  else showSub('pg-eng',subs,'eng-view-page');
+}
+
+function renderEngStats(){
+  const all=getReqs();
+  const s={total:all.length,
+    open:all.filter(r=>r.status==='Open').length,
+    prog:all.filter(r=>r.status==='Assigned'||r.status==='In Progress').length,
+    solved:all.filter(r=>r.status==='Solved').length,
+    pend:all.filter(r=>r.status==='Pending'||r.status==='Partially Solved').length,
+    cust:all.filter(r=>r.source==='customer').length,
+  };
+  document.getElementById('eng-stats').innerHTML=`
+    <div class="sbox c-blue"><div class="sn">${s.total}</div><div class="sl">Total</div></div>
+    <div class="sbox c-gray"><div class="sn">${s.open}</div><div class="sl">Open</div></div>
+    <div class="sbox c-purple"><div class="sn">${s.prog}</div><div class="sl">In Progress</div></div>
+    <div class="sbox c-green"><div class="sn">${s.solved}</div><div class="sl">Solved</div></div>
+    <div class="sbox c-red"><div class="sn">${s.pend}</div><div class="sl">Pending</div></div>
+    <div class="sbox c-yellow"><div class="sn">${s.cust}</div><div class="sl">From Customers</div></div>`;
+}
+
+let curEngFilter='All';
+function setEngF(el){
+  document.querySelectorAll('#eng-flt [data-f]').forEach(e=>e.style.outline='none');
+  el.style.outline='2px solid #1e40af';
+  curEngFilter=el.dataset.f; renderEngTable();
+}
+
+function renderEngTable(){
+  let list=getReqs();
+  if(curEngFilter!=='All')list=list.filter(r=>r.status===curEngFilter);
+  const q=(document.getElementById('eng-search').value||'').toLowerCase();
+  if(q)list=list.filter(r=>r.id.toLowerCase().includes(q)||(r.customerName||'').toLowerCase().includes(q)||(r.category||'').toLowerCase().includes(q));
+  list.sort((a,b)=>new Date(b.createdAt)-new Date(a.createdAt));
+  const tb=document.getElementById('eng-tbody');
+  if(!list.length){tb.innerHTML=`<tr><td colspan="9"><div class="empty"><div class="ei">📋</div><p>No requests found.</p></div></td></tr>`;return;}
+  tb.innerHTML=list.map(r=>{
+    const tech=getU(r.technicianId);
+    const canRpt=r.status==='Solved'||r.status==='Partially Solved';
+    const srcBadge=r.source==='customer'
+      ?`<span class="badge b-source-cust">Customer Portal</span>`
+      :`<span class="badge b-source-eng">Engineer Entry</span>`;
+    const needsAssign=r.status==='Open'&&!r.technicianId;
+    return`<tr>
+      <td style="font-family:monospace;font-size:11px;color:#1e40af;">${r.id}</td>
+      <td>${srcBadge}</td>
+      <td><strong>${esc(r.customerName)}</strong><br/><span style="color:#64748b;font-size:11px;">${esc(r.companyName||'—')}</span></td>
+      <td><span class="badge b-cat">${esc(r.category)}</span></td>
+      <td style="max-width:150px;">${trunc(r.problemDescription,45)}</td>
+      <td>${tech?esc(tech.name):'<span style="color:#94a3b8;">Unassigned</span>'}</td>
+      <td>${stBadge(r.status)}</td>
+      <td style="white-space:nowrap;font-size:11px;">${fmtD(r.createdAt)}</td>
+      <td><div style="display:flex;gap:5px;flex-wrap:wrap;">
+        <button class="btn btn-outline btn-sm" onclick="engViewReq('${r.id}')">View</button>
+        ${needsAssign?`<button class="btn btn-blue btn-sm" onclick="openAssign('${r.id}')">👷 Assign</button>`:''}
+        ${canRpt?`<button class="btn btn-green btn-sm" onclick="openReport('${r.id}')">📄 Report</button>`:''}
+      </div></td>
+    </tr>`;
+  }).join('');
+}
+
+function resetEngForm(){
+  ['ec-name','ec-co','ec-ph','ec-em','ec-cat','ec-desc'].forEach(id=>{const e=document.getElementById(id);if(e)e.value='';});
+  document.getElementById('ec-addr').value='';
+  document.getElementById('ec-tech').value='';
+  document.getElementById('ec-gps-txt').textContent='Not captured';
+  gpsData.eng=null;
+  document.getElementById('eng-new-err').classList.remove('on');
+}
+
+function engCreateReq(){
+  const name=v('ec-name'),ph=v('ec-ph'),addr=v('ec-addr'),cat=v('ec-cat'),tech=v('ec-tech'),desc=v('ec-desc');
+  const err=document.getElementById('eng-new-err');
+  if(!name||!ph||!addr||!cat||!tech||!desc){se(err,'Please fill in all required fields.');return;}
+  err.classList.remove('on');
+  const req=mkReq({
+    customerId:null,
+    customerName:name,companyName:v('ec-co')||'—',
+    contactNumber:ph,email:v('ec-em')||'',address:addr,
+    gpsLat:gpsData.eng?gpsData.eng.lat:null,
+    gpsLng:gpsData.eng?gpsData.eng.lng:null,
+    category:cat,problemDescription:desc,
+    engineerId:CU.id,technicianId:tech,
+    status:'Assigned',source:'engineer',
+  });
+  toast(`Request ${req.id} created & assigned!`,'green');
+  engTab('all');
+}
+
+function engViewReq(id){
+  const r=getReq(id);if(!r)return;
+  const eng=getU(r.engineerId),tech=getU(r.technicianId);
+  document.getElementById('eng-view-title').textContent=r.id;
+  let html=`
+    <div class="card">
+      <div class="card-hdr">👤 Customer Details</div>
+      <table class="info-tbl">
+        <tr><td>Name</td><td>${esc(r.customerName)}</td></tr>
+        <tr><td>Company</td><td>${esc(r.companyName||'—')}</td></tr>
+        <tr><td>Contact</td><td>${esc(r.contactNumber||'—')}</td></tr>
+        <tr><td>Email</td><td>${esc(r.email||'—')}</td></tr>
+        <tr><td>Address</td><td>${esc(r.address)}</td></tr>
+        ${r.gpsLat?`<tr><td>GPS</td><td><a href="https://maps.google.com?q=${r.gpsLat},${r.gpsLng}" target="_blank">📍 Open in Maps</a></td></tr>`:''}
+      </table>
+    </div>
+    <div class="card">
+      <div class="card-hdr">🔧 Service Info</div>
+      <table class="info-tbl">
+        <tr><td>Source</td><td>${r.source==='customer'?'<span class="badge b-source-cust">Customer Portal</span>':'<span class="badge b-source-eng">Engineer Entry</span>'}</td></tr>
+        <tr><td>Category</td><td><span class="badge b-cat">${esc(r.category)}</span></td></tr>
+        <tr><td>Status</td><td>${stBadge(r.status)}</td></tr>
+        <tr><td>Engineer</td><td>${eng?esc(eng.name):'—'}</td></tr>
+        <tr><td>Technician</td><td>${tech?esc(tech.name):'<span style="color:#dc2626;">Not yet assigned</span>'}</td></tr>
+        <tr><td>Created</td><td>${fmtDT(r.createdAt)}</td></tr>
+      </table>
+    </div>
+    <div class="card"><div class="card-hdr">📝 Problem Description</div>
+      <p style="line-height:1.7;color:#374151;">${esc(r.problemDescription)}</p></div>`;
+  if(r.fieldUpdate){const fu=r.fieldUpdate;html+=`
+    <div class="card"><div class="card-hdr">🛠 Field Report</div>
+      <table class="info-tbl">
+        <tr><td>Inspection</td><td>${esc(fu.insp)}</td></tr>
+        <tr><td>Root Cause</td><td>${esc(fu.cause)||'—'}</td></tr>
+        <tr><td>Action Taken</td><td>${esc(fu.action)}</td></tr>
+        <tr><td>Spare Parts</td><td>${esc(fu.parts)||'None'}</td></tr>
+        <tr><td>Status</td><td>${stBadge(r.status)}</td></tr>
+        ${fu.reason?`<tr><td>Pending Reason</td><td>${esc(fu.reason)}</td></tr>`:''}
+        ${fu.nextDate?`<tr><td>Next Visit</td><td>${fmtD(fu.nextDate)}</td></tr>`:''}
+      </table>
+      ${fu.photos&&fu.photos.length?`<div class="ph-grid" style="margin-top:10px;">${fu.photos.map(p=>`<div class="ph-item"><img src="${p}" onclick="window.open(this.src)"/></div>`).join('')}</div>`:''}
+    </div>`;}
+  const canRpt=r.status==='Solved'||r.status==='Partially Solved';
+  const needsAssign=r.status==='Open'&&!r.technicianId;
+  html+=`<div style="display:flex;gap:8px;margin-top:4px;flex-wrap:wrap;">
+    <button class="btn btn-gray" onclick="engTab('all')">← Back</button>
+    ${needsAssign?`<button class="btn btn-blue" onclick="openAssign('${r.id}')">👷 Assign Technician</button>`:''}
+    ${canRpt?`<button class="btn btn-green" onclick="openReport('${r.id}')">📄 Generate Report</button>`:''}
+  </div>`;
+  document.getElementById('eng-view-body').innerHTML=html;
+  engTab('view');
+}
+
+// Assign modal
+function openAssign(id){
+  assigningId=id;
+  const sel=document.getElementById('assign-tech-sel');
+  sel.innerHTML='<option value="">Select technician</option>'+getTechs().map(t=>`<option value="${t.id}">${t.name}</option>`).join('');
+  document.getElementById('assign-err').classList.remove('on');
+  document.getElementById('assign-modal').style.display='flex';
+}
+function closeAssign(){document.getElementById('assign-modal').style.display='none';}
+function doAssign(){
+  const tech=document.getElementById('assign-tech-sel').value;
+  const err=document.getElementById('assign-err');
+  if(!tech){se(err,'Please select a technician.');return;}
+  upReq(assigningId,{technicianId:tech,engineerId:CU.id,status:'Assigned'});
+  closeAssign(); toast('Technician assigned!','green');
+  renderEngTable(); renderEngStats();
+}
+
+// =============================================
+// TECHNICIAN
+// =============================================
+function renderTechStats(){
+  const all=getReqs().filter(r=>r.technicianId===CU.id);
+  const s={total:all.length,
+    assigned:all.filter(r=>r.status==='Assigned').length,
+    prog:all.filter(r=>r.status==='In Progress').length,
+    solved:all.filter(r=>r.status==='Solved').length,
+    pend:all.filter(r=>r.status==='Pending'||r.status==='Partially Solved').length};
+  document.getElementById('tech-stats').innerHTML=`
+    <div class="sbox c-blue"><div class="sn">${s.total}</div><div class="sl">Total</div></div>
+    <div class="sbox c-purple"><div class="sn">${s.assigned}</div><div class="sl">New</div></div>
+    <div class="sbox c-blue"><div class="sn">${s.prog}</div><div class="sl">In Progress</div></div>
+    <div class="sbox c-green"><div class="sn">${s.solved}</div><div class="sl">Solved</div></div>
+    <div class="sbox c-red"><div class="sn">${s.pend}</div><div class="sl">Pending</div></div>`;
+}
+let curTechFilter='All';
+function setTechF(el){
+  document.querySelectorAll('#tech-flt [data-f]').forEach(e=>e.style.outline='none');
+  el.style.outline='2px solid #1e40af';
+  curTechFilter=el.dataset.f; renderTechList();
+}
+function renderTechList(){
+  let list=getReqs().filter(r=>r.technicianId===CU.id);
+  if(curTechFilter!=='All')list=list.filter(r=>r.status===curTechFilter);
+  const q=(document.getElementById('tech-search').value||'').toLowerCase();
+  if(q)list=list.filter(r=>r.id.toLowerCase().includes(q)||(r.customerName||'').toLowerCase().includes(q));
+  list.sort((a,b)=>new Date(b.createdAt)-new Date(a.createdAt));
+  const c=document.getElementById('tech-list');
+  if(!list.length){c.innerHTML=`<div class="empty"><div class="ei">🔧</div><p>No requests assigned to you.</p></div>`;return;}
+  c.innerHTML=list.map(r=>{
+    const eng=getU(r.engineerId);
+    const canUpd=r.status!=='Solved'&&r.status!=='Partially Solved';
+    const canRpt=r.status==='Solved'||r.status==='Partially Solved';
+    return`<div class="req-card" style="border-left:4px solid ${stColor(r.status)};">
+      <div class="req-card-top">
+        <div><span style="font-family:monospace;font-size:12px;color:#1e40af;font-weight:700;">${r.id}</span>
+          <span style="margin-left:8px;">${stBadge(r.status)}</span>
+          <span style="margin-left:6px;" class="badge b-cat">${esc(r.category)}</span>
+        </div>
+        <span style="font-size:11px;color:#94a3b8;">${fmtD(r.createdAt)}</span>
+      </div>
+      <div class="req-card-body" style="display:grid;grid-template-columns:1fr 1.2fr;gap:14px;">
+        <div>
+          <div style="font-weight:700;font-size:14px;">${esc(r.customerName)}</div>
+          <div style="color:#64748b;font-size:12px;">${esc(r.companyName||'—')}</div>
+          <div style="font-size:12px;margin-top:4px;">📞 ${esc(r.contactNumber||'—')}</div>
+          <div style="font-size:12px;">📍 ${trunc(r.address,50)}</div>
+          ${r.gpsLat?`<a href="https://maps.google.com?q=${r.gpsLat},${r.gpsLng}" target="_blank" style="font-size:12px;color:#1e40af;">🗺 Open in Maps</a>`:''}
+        </div>
+        <div style="border-left:1px solid #e2e8f0;padding-left:14px;">
+          <div style="font-size:12px;color:#64748b;margin-bottom:3px;">Problem:</div>
+          <div style="font-size:13px;line-height:1.5;">${trunc(r.problemDescription,100)}</div>
+          <div style="font-size:11px;color:#94a3b8;margin-top:6px;">By: <strong>${eng?esc(eng.name):'Engineer'}</strong></div>
+        </div>
+      </div>
+      <div class="req-card-footer">
+        ${canUpd?`<button class="btn btn-blue btn-sm" onclick="openUpdate('${r.id}')">🛠 Update Field Report</button>`:''}
+        ${canRpt?`<button class="btn btn-green btn-sm" onclick="openReport('${r.id}')">📄 Report</button>`:''}
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function techGoBack(){
+  document.getElementById('tech-update-page').style.display='none';
+  document.getElementById('tech-list').style.display='block';
+  renderTechStats(); renderTechList();
+}
+
+function openUpdate(id){
+  const r=getReq(id);if(!r)return;
+  curReqId=id; photos=(r.fieldUpdate?.photos)||[];
+  const fu=r.fieldUpdate||{};
+  sv('u-insp',fu.insp); sv('u-cause',fu.cause); sv('u-action',fu.action);
+  sv('u-parts',fu.parts); sv('u-rem',fu.rem); sv('u-status',r.status);
+  sv('u-reason',fu.reason); sv('u-next',fu.nextAction); sv('u-ndate',fu.nextDate);
+  document.getElementById('pend-box').classList.remove('on');
+  togglePend();
+  renderPhGrid();
+  document.getElementById('upd-err').classList.remove('on');
+  document.getElementById('tech-upd-title').textContent=`Update — ${id} (${r.customerName})`;
+  if(r.status==='Assigned')upReq(id,{status:'In Progress'});
+  document.getElementById('tech-list').style.display='none';
+  document.getElementById('tech-update-page').style.display='block';
+  window.scrollTo(0,0);
+}
+
+function togglePend(){
+  const val=document.getElementById('u-status').value;
+  document.getElementById('pend-box').classList.toggle('on',val==='Pending'||val==='Partially Solved');
+}
+
+async function addPhotos(inp){
+  for(const f of inp.files){
+    if(f.size>5*1024*1024){toast('File too large (max 5MB)','red');continue;}
+    const b64=await new Promise((res,rej)=>{const r=new FileReader();r.onload=e=>res(e.target.result);r.onerror=rej;r.readAsDataURL(f);});
+    photos.push(b64);
+  }
+  renderPhGrid();
+}
+function renderPhGrid(){
+  const g=document.getElementById('ph-grid');
+  g.innerHTML=photos.map((p,i)=>`<div class="ph-item"><img src="${p}" onclick="window.open(this.src)"/><button class="ph-rm" onclick="rmPh(${i})">✕</button></div>`).join('');
+}
+function rmPh(i){photos.splice(i,1);renderPhGrid();}
+
+function saveReport(){
+  const insp=v('u-insp'),action=v('u-action'),status=v('u-status'),reason=v('u-reason');
+  const err=document.getElementById('upd-err');
+  if(!insp||!action||!status){se(err,'Fill Inspection Details, Action Taken and Status.');return;}
+  if((status==='Pending'||status==='Partially Solved')&&!reason){se(err,'Provide a reason for Pending/Partial status.');return;}
+  err.classList.remove('on');
+  const fu={insp,cause:v('u-cause'),action,parts:v('u-parts'),rem:v('u-rem'),
+    reason,nextAction:v('u-next'),nextDate:v('u-ndate'),photos,updatedAt:new Date().toISOString()};
+  upReq(curReqId,{fieldUpdate:fu,status});
+  toast('Field report saved! Status: '+status,'green');
+  techGoBack();
+}
+
+// =============================================
+// REPORT
+// =============================================
+function openReport(id){
+  const r=getReq(id);
+  if(!r||!r.fieldUpdate){toast('Complete the field report first.','red');return;}
+  curReqId=id;
+  const eng=getU(r.engineerId),tech=getU(r.technicianId),fu=r.fieldUpdate;
+
+  const stSpan=s=>{
+    const c={Solved:'background:#166534',['Partially Solved']:'background:#92400e',Pending:'background:#991b1b'};
+    return`<span class="rpt-badge" style="${c[s]||'background:#475569'};color:#fff;">${s}</span>`;
+  };
+
+  const copy=(label)=>`
+    <div class="rpt-hdr">
+      <div style="display:flex;justify-content:space-between;align-items:flex-start;">
+        <div><div class="co">FieldServe</div><div class="ti">Service Completion Report</div></div>
+        <div class="cp">${label}</div>
+      </div>
+    </div>
+    <div class="rpt-meta">
+      <span>SR: <b>${r.id}</b></span>
+      <span>Date: <b>${fmtD(r.createdAt)}</b></span>
+      <span>Report: <b>${fmtD(new Date().toISOString())}</b></span>
+    </div>
+    <div class="rpt-sec">Customer Information</div>
+    <div class="rpt-r"><div class="rk">Name</div><div class="rv">${esc(r.customerName)}</div></div>
+    <div class="rpt-r"><div class="rk">Company</div><div class="rv">${esc(r.companyName||'—')}</div></div>
+    <div class="rpt-r"><div class="rk">Contact</div><div class="rv">${esc(r.contactNumber||'—')}</div></div>
+    <div class="rpt-r"><div class="rk">Address</div><div class="rv">${esc(r.address)}</div></div>
+    ${r.gpsLat?`<div class="rpt-r"><div class="rk">GPS</div><div class="rv">${r.gpsLat.toFixed(5)}, ${r.gpsLng.toFixed(5)}</div></div>`:''}
+    <div class="rpt-sec">Service Details</div>
+    <div class="rpt-r"><div class="rk">Category</div><div class="rv">${esc(r.category)}</div></div>
+    <div class="rpt-r"><div class="rk">Engineer</div><div class="rv">${eng?esc(eng.name):'—'}</div></div>
+    <div class="rpt-r"><div class="rk">Technician</div><div class="rv">${tech?esc(tech.name):'—'}</div></div>
+    <div class="rpt-sec">Problem</div>
+    <div class="rpt-r"><div class="rk">Description</div><div class="rv">${esc(r.problemDescription)}</div></div>
+    <div class="rpt-sec">Field Work</div>
+    <div class="rpt-r"><div class="rk">Inspection</div><div class="rv">${esc(fu.insp)}</div></div>
+    <div class="rpt-r"><div class="rk">Root Cause</div><div class="rv">${esc(fu.cause)||'—'}</div></div>
+    <div class="rpt-r"><div class="rk">Action Taken</div><div class="rv">${esc(fu.action)}</div></div>
+    <div class="rpt-r"><div class="rk">Spare Parts</div><div class="rv">${esc(fu.parts)||'None'}</div></div>
+    <div class="rpt-sec">Resolution</div>
+    <div class="rpt-r"><div class="rk">Status</div><div class="rv">${stSpan(r.status)}</div></div>
+    ${fu.reason?`<div class="rpt-r"><div class="rk">Reason</div><div class="rv">${esc(fu.reason)}</div></div>`:''}
+    ${fu.nextAction?`<div class="rpt-r"><div class="rk">Next Action</div><div class="rv">${esc(fu.nextAction)}</div></div>`:''}
+    ${fu.nextDate?`<div class="rpt-r"><div class="rk">Next Visit</div><div class="rv">${fmtD(fu.nextDate)}</div></div>`:''}
+    ${fu.photos&&fu.photos.length?`<div class="rpt-sec">Photos</div><div class="rpt-ph">${fu.photos.map(p=>`<img src="${p}"/>`).join('')}</div>`:''}
+    <div class="rpt-sec">Signatures</div>
+    <div class="rpt-sig">
+      <div class="rpt-sc"><div class="sl">Customer Signature</div>
+        <img id="rpt-cs-${label.replace(/ /g,'')}" src="" style="display:none;"/>
+        <div class="sln"></div><div class="sn">${esc(r.customerName)}</div>
+      </div>
+      <div class="rpt-sc"><div class="sl">Technician Signature</div>
+        <img id="rpt-ts-${label.replace(/ /g,'')}" src="" style="display:none;"/>
+        <div class="sln"></div><div class="sn">${tech?esc(tech.name):'Technician'}</div>
+      </div>
+    </div>
+    <div class="rpt-ft">${label==='Engineer Copy'?'Keep this copy for company records.':'Keep this copy for your personal records.'}</div>`;
+
+  document.getElementById('rpt-left').innerHTML=copy('Engineer Copy');
+  document.getElementById('rpt-right').innerHTML=copy('Customer Copy');
+  document.getElementById('print-area').style.display='block';
+  showPg('pg-report');
+  setTimeout(()=>{csPad=initSig('cs-pad');tsPad=initSig('ts-pad');},200);
+}
+
+function closeReport(){
+  const u=JSON.parse(sessionStorage.getItem('fsm3_user')||'null');
+  if(!u)return;CU=u;
+  routeTo(u.role);
+}
+
+window.onbeforeprint=function(){
+  if(csPad)injSig(csPad,'rpt-cs-EngineerCopy','rpt-cs-CustomerCopy');
+  if(tsPad)injSig(tsPad,'rpt-ts-EngineerCopy','rpt-ts-CustomerCopy');
+};
+function injSig(pad,id1,id2){
+  const isEmpty=!pad.ctx.getImageData(0,0,pad.w,pad.h).data.some(v=>v!==0);
+  [id1,id2].forEach(id=>{const el=document.getElementById(id);if(!el)return;
+    if(!isEmpty){el.src=pad.canvas.toDataURL();el.style.display='block';}
+    else el.style.display='none';});
+}
+function initSig(cid){
+  const canvas=document.getElementById(cid);if(!canvas)return null;
+  const ctx=canvas.getContext('2d');
+  ctx.strokeStyle='#0f172a';ctx.lineWidth=2;ctx.lineCap='round';ctx.lineJoin='round';
+  let drawing=false,lx=0,ly=0;
+  function pos(e){const r=canvas.getBoundingClientRect(),sx=canvas.width/r.width,sy=canvas.height/r.height;
+    if(e.touches)return{x:(e.touches[0].clientX-r.left)*sx,y:(e.touches[0].clientY-r.top)*sy};
+    return{x:(e.clientX-r.left)*sx,y:(e.clientY-r.top)*sy};}
+  canvas.onmousedown=e=>{drawing=true;const p=pos(e);lx=p.x;ly=p.y;};
+  canvas.onmousemove=e=>{if(!drawing)return;const p=pos(e);ctx.beginPath();ctx.moveTo(lx,ly);ctx.lineTo(p.x,p.y);ctx.stroke();lx=p.x;ly=p.y;};
+  canvas.onmouseup=canvas.onmouseleave=()=>drawing=false;
+  canvas.ontouchstart=e=>{e.preventDefault();drawing=true;const p=pos(e);lx=p.x;ly=p.y;};
+  canvas.ontouchmove=e=>{e.preventDefault();if(!drawing)return;const p=pos(e);ctx.beginPath();ctx.moveTo(lx,ly);ctx.lineTo(p.x,p.y);ctx.stroke();lx=p.x;ly=p.y;};
+  canvas.ontouchend=()=>drawing=false;
+  return{canvas,ctx,w:canvas.width,h:canvas.height};
+}
+function clrSig(cid){const c=document.getElementById(cid);if(c)c.getContext('2d').clearRect(0,0,c.width,c.height);}
+
+// =============================================
+// GPS
+// =============================================
+async function captureGPS(txtId){
+  const el=document.getElementById(txtId);
+  el.textContent='Capturing...';
+  try{
+    const pos=await new Promise((res,rej)=>navigator.geolocation.getCurrentPosition(res,rej,{timeout:8000}));
+    const lat=pos.coords.latitude,lng=pos.coords.longitude;
+    if(txtId==='cc-gps-txt') gpsData.cust={lat,lng};
+    else gpsData.eng={lat,lng};
+    el.innerHTML=`✅ <a href="https://maps.google.com?q=${lat},${lng}" target="_blank">${lat.toFixed(5)}, ${lng.toFixed(5)}</a>`;
+  }catch(e){el.textContent='❌ Could not get location';gpsData.cust=null;gpsData.eng=null;}
+}
+
+// =============================================
+// HELPERS
+// =============================================
+const v=id=>{ const e=document.getElementById(id); return e?e.value.trim():''; };
+const sv=(id,val)=>{const e=document.getElementById(id);if(e&&val!=null)e.value=val;};
+const se=(el,msg)=>{el.textContent=msg;el.classList.add('on');};
+const esc=s=>s?String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'):'';
+const trunc=(s,n)=>s&&s.length>n?s.slice(0,n)+'…':s||'';
+const fmtD=iso=>iso?new Date(iso).toLocaleDateString('en-IN',{day:'2-digit',month:'short',year:'numeric'}):'—';
+const fmtDT=iso=>iso?new Date(iso).toLocaleString('en-IN',{day:'2-digit',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'}):'—';
+const stColor=s=>({'Open':'#94a3b8','Assigned':'#7c3aed','In Progress':'#1e40af','Solved':'#166534','Partially Solved':'#d97706','Pending':'#dc2626'}[s]||'#94a3b8');
+const stBadge=s=>{const m={'Open':'b-open','Assigned':'b-new','In Progress':'b-prog','Solved':'b-solved','Partially Solved':'b-partial','Pending':'b-pend'};return`<span class="badge ${m[s]||'b-open'}">${s}</span>`;};
+
+function toast(msg,color='blue'){
+  const t=document.getElementById('toast');
+  t.textContent=msg;
+  t.style.background=color==='green'?'#166534':color==='red'?'#dc2626':'#1e40af';
+  t.style.display='block';
+  setTimeout(()=>t.style.display='none',3000);
+}
+
+// BOOT
+window.onload=()=>{
+  const saved=sessionStorage.getItem('fsm3_user');
+  if(saved){
+    CU=JSON.parse(saved);
+    document.getElementById('nav-name').textContent=CU.name;
+    document.getElementById('nav-role').textContent=CU.role;
+    document.getElementById('main-nav').style.display='flex';
+    routeTo(CU.role);
+  }
+};
+</script>
+</body>
+</html>
